@@ -74,4 +74,42 @@ class RouteHelperTest extends TestCase
         $this->assertContainsOnlyInstancesOf(UriInterface::class, [$newUri]);
         $this->assertEquals('test=testing', $query);
     }
+
+    public function testAppendQueryParamKeepsExistingQuery(): void
+    {
+        $uri    = (new Uri())->withQuery('first=one&second=two');
+        $newUri = $this->routeHelper->appendQueryParam($uri, 'third', 'three');
+
+        $this->assertSame('first=one&second=two&third=three', $newUri->getQuery());
+    }
+
+    public function testAppendQueryParamOverwritesExistingParam(): void
+    {
+        $uri    = (new Uri())->withQuery('test=old');
+        $newUri = $this->routeHelper->appendQueryParam($uri, 'test', 'new');
+
+        $this->assertSame('test=new', $newUri->getQuery());
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testGetAndSetUrlHelper(): void
+    {
+        $urlHelper = $this->createStub(UrlHelper::class);
+        $this->routeHelper->setUrlHelper($urlHelper);
+
+        $this->assertSame($urlHelper, $this->routeHelper->getUrlHelper());
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testGetAndSetServerUrlHelper(): void
+    {
+        $serverUrlHelper = $this->createStub(ServerUrlHelper::class);
+        $this->routeHelper->setServerUrlHelper($serverUrlHelper);
+
+        $this->assertSame($serverUrlHelper, $this->routeHelper->getServerUrlHelper());
+    }
 }
