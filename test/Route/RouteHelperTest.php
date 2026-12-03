@@ -22,8 +22,8 @@ class RouteHelperTest extends TestCase
     protected function setup(): void
     {
         $this->routeHelper = new RouteHelper(
-            $this->createMock(UrlHelper::class),
-            $this->createMock(ServerUrlHelper::class)
+            $this->createStub(UrlHelper::class),
+            $this->createStub(ServerUrlHelper::class)
         );
     }
 
@@ -46,8 +46,8 @@ class RouteHelperTest extends TestCase
      */
     public function testUriEquals(): void
     {
-        $uri1 = $this->createMock(UriInterface::class);
-        $uri2 = $this->createMock(UriInterface::class);
+        $uri1 = $this->createStub(UriInterface::class);
+        $uri2 = $this->createStub(UriInterface::class);
 
         $uri1->method('getScheme')->willReturn('test');
         $uri2->method('getScheme')->willReturn('test');
@@ -73,5 +73,43 @@ class RouteHelperTest extends TestCase
 
         $this->assertContainsOnlyInstancesOf(UriInterface::class, [$newUri]);
         $this->assertEquals('test=testing', $query);
+    }
+
+    public function testAppendQueryParamKeepsExistingQuery(): void
+    {
+        $uri    = (new Uri())->withQuery('first=one&second=two');
+        $newUri = $this->routeHelper->appendQueryParam($uri, 'third', 'three');
+
+        $this->assertSame('first=one&second=two&third=three', $newUri->getQuery());
+    }
+
+    public function testAppendQueryParamOverwritesExistingParam(): void
+    {
+        $uri    = (new Uri())->withQuery('test=old');
+        $newUri = $this->routeHelper->appendQueryParam($uri, 'test', 'new');
+
+        $this->assertSame('test=new', $newUri->getQuery());
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testGetAndSetUrlHelper(): void
+    {
+        $urlHelper = $this->createStub(UrlHelper::class);
+        $this->routeHelper->setUrlHelper($urlHelper);
+
+        $this->assertSame($urlHelper, $this->routeHelper->getUrlHelper());
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function testGetAndSetServerUrlHelper(): void
+    {
+        $serverUrlHelper = $this->createStub(ServerUrlHelper::class);
+        $this->routeHelper->setServerUrlHelper($serverUrlHelper);
+
+        $this->assertSame($serverUrlHelper, $this->routeHelper->getServerUrlHelper());
     }
 }
